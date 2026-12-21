@@ -3,6 +3,7 @@
 import csv
 import json
 import re
+import getpass
 
 from design import DATA, bank, matrix
 from engine import DIR, OUTPUT, load
@@ -50,9 +51,12 @@ def read_run(root, row, task, corrections):
     meta = load(p / "manifest.json")
     workspace = meta.pop("dir")
     meta.pop("start")
-    meta["git"].pop("sha")
+    initial_commit = meta["git"].pop("sha")
     sid = load(p / "done.json")["session"]
-    alias = f"session-{run}"
+    label = {"gpt-6-luna": "luna-", "kimi-code/kimi-for-coding": "kimi-"}.get(
+        meta["model"], ""
+    )
+    alias = f"session-{label}{run}"
     record = dict(meta=meta, task=task, turns=[])
     for n in range(1, 5):
         folder = p / f"R{n}"
@@ -75,12 +79,51 @@ def read_run(root, row, task, corrections):
         rep["session"] = e["session_id"] = alias
         for i, t in enumerate(e["tools"], 1):
             t["id"] = f"{run}-r{n}-tool-{i:02d}"
-        for a in j["attempts"]:
+        for key in ("wire_source", "turn_id", "prompt_id"):
+            e.pop(key, None)
+        for q in e["requests"]:
+            q.pop("system_sha", None)
+            q.pop("tools_sha", None)
+        for i, t in enumerate(e.get("native_calls", []), 1):
+            t["id"] = f"{run}-r{n}-native-{i:02d}"
+            if "ALL_TOOLS" in str(t["args"]) or "mcp__" in str(t.get("result", "")):
+                t["result"] = "[tool catalog omitted]"
+        j.pop("at", None)
+        for a in j.get("attempts", []):
             a.pop("at", None)
             a.pop("id", None)
         before = folder / "before" / OUTPUT
-        output = (folder / "after" / OUTPUT).read_text()
-        reviewed, adjustment = amend(corrections, row, n, j, output)
+        after = folder / "after" / OUTPUT
+        output = after.read_text() if after.exists() else ""
+        if j["status"] == "missing" and not output.strip():
+            reviewed, adjustment = None, []
+        else:
+            reviewed, adjustment = amend(corrections, row, n, j, output)
+        for t in e["tools"] + e.get("native_calls", []):
+            if isinstance(t.get("result"), str):
+                t["result"] = re.sub(
+                    r"(?<!\w)" + re.escape(getpass.getuser()) + r"(?=\s+wheel\b)",
+                    "$USER",
+                    t["result"],
+                )
+                t["result"] = re.sub(
+                    r"[A-Z][a-z]{2} +[0-9]{1,2} \d\d:\d\d ",
+                    "[time] ",
+                    t["result"],
+                )
+                t["result"] = re.sub(
+                    r"\b" + initial_commit[:7] + r"([0-9a-f]{33})?\b",
+                    "[commit]",
+                    t["result"],
+                )
+                t["result"] = re.sub(
+                    r"(?m)^[A-Z][a-z]{2} [A-Z][a-z]{2} +\d+ \d\d:\d\d:\d\d \S+ \d{4}$",
+                    "[time]",
+                    t["result"],
+                )
+                t["result"] = re.sub(
+                    r"(?m)^(Author|Date): .+$", r"\1: [omitted]", t["result"]
+                )
         record["turns"].append(
             dict(
                 request=req,

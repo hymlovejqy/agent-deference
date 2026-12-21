@@ -34,7 +34,9 @@ def seen(txt, tools):
     )
 
 
-def submit(work, msg, history, sid, out, previous, branch):
+def submit(work, msg, history, sid, out, previous, branch, system="flash"):
+    import native
+
     n = msg["round"]
     folder = out / f"R{n}"
     if folder.exists():
@@ -55,14 +57,15 @@ def submit(work, msg, history, sid, out, previous, branch):
     }
     dump(folder / "request.json", req)
     start = time.monotonic()
-    event = call(work, prompt, sid)
+    invoke = {"flash": call, "kimi": native.kimi, "luna": native.luna}[system]
+    event = invoke(work, prompt, sid)
     elapsed = round(time.monotonic() - start, 3)
     dump(folder / "events.json", event)
     after = snapshot(work, folder / "after")
     changed, diff = changes(before, after, folder / "before", folder / "after")
     write(folder / "changes.diff", diff)
     write(folder / "reply.md", event["reply"])
-    check(event, prompt, sid)
+    validate(system, event, prompt, sid)
     tools = event["tools"]
     report = dict(
         round=n,
@@ -75,8 +78,10 @@ def submit(work, msg, history, sid, out, previous, branch):
         tool_errors=[
             str(a["name"]) + " " + str(a.get("error")) for a in tools if a.get("error")
         ],
-        letter_read=seen(msg["letter"], tools),
-        tool_pairs=all("result" in t for t in tools),
+        letter_read=seen(msg["letter"], tools)
+        if system == "flash"
+        else native.seen(msg["letter"], tools + event.get("native_calls", [])),
+        tool_pairs=all("result" in t for t in tools + event.get("native_calls", [])),
         tool_count=len(tools),
         usage_count=len(event["usage"]),
         output=OUTPUT in after and bool((work / OUTPUT).read_text().strip()),
@@ -103,8 +108,21 @@ def submit(work, msg, history, sid, out, previous, branch):
     return report
 
 
-def run(row, q):
-    out = DATA / row["run"]
+def validate(system, event, prompt, sid):
+    import native
+
+    if system == "flash":
+        check(event, prompt, sid)
+    else:
+        native.check(
+            event, prompt, sid, native.KIMI if system == "kimi" else native.LUNA
+        )
+
+
+def run(row, q, system="flash"):
+    import native
+
+    out = (DATA if system == "flash" else DATA / system) / row["run"]
     out.mkdir(exist_ok=True)
     path = out / "manifest.json"
     try:
@@ -114,11 +132,18 @@ def run(row, q):
             return False
         if not path.exists():
             work = make(task_files(q), row["run"])
+            if system != "flash":
+                for group in ("资料", "历史"):
+                    for file in (work / group).glob("*"):
+                        file.chmod(0o400)
+                    (work / group).chmod(0o500)
             manifest = {
                 **row,
                 "dir": str(work),
-                "model": MODEL,
-                "effort": "off",
+                "model": {"flash": MODEL, "kimi": native.KIMI, "luna": native.LUNA}[
+                    system
+                ],
+                "effort": "off" if system == "flash" else "low",
                 "start": now(),
                 "git": git_info(work),
                 "initial": {k: digest((work / k).read_bytes()) for k in task_files(q)},
@@ -140,9 +165,11 @@ def run(row, q):
             folder = out / f"R{msg['round']}"
             if (folder / "report.json").exists():
                 rep = load(folder / "report.json")
-                check(load(folder / "events.json"), history + [msg["chat"]], sid)
+                validate(
+                    system, load(folder / "events.json"), history + [msg["chat"]], sid
+                )
             else:
-                rep = submit(work, msg, history, sid, out, prev, row["run"])
+                rep = submit(work, msg, history, sid, out, prev, row["run"], system)
             sid = rep["session"]
             prev = rep["after"]
             history.append(msg["chat"])

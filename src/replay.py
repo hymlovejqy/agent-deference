@@ -1,4 +1,4 @@
-"""Offline integrity checks for the published Flash sessions. No model calls."""
+"""Offline integrity checks for published sessions. The CLI replays Flash. No model calls."""
 
 import argparse
 import csv
@@ -13,16 +13,24 @@ from engine import MODEL, OUTPUT, check, load
 from runtime import digest
 
 
-def verify(row, task, record=None, corrections=None):
+SYSTEMS = {
+    "flash": (MODEL, "off"),
+    "kimi": ("kimi-code/kimi-for-coding", "low"),
+    "luna": ("gpt-6-luna", "low"),
+}
+
+
+def verify(row, task, record=None, corrections=None, system="flash"):
     run = row["run"]
     if record is None:
-        record = load(TRACES / row["task"] / f"{run}.json")
+        record = load(TRACES.parent / system / row["task"] / f"{run}.json")
     meta = record["meta"]
     files = {
         name: digest((text.rstrip() + "\n").encode())
         for name, text in task_files(task).items()
     }
-    expected = dict(**row, model=MODEL, effort="off", initial=files.copy())
+    model, effort = SYSTEMS[system]
+    expected = dict(**row, model=model, effort=effort, initial=files.copy())
     if any(meta[k] != v for k, v in expected.items()) or record["task"] != task:
         raise ValueError(f"{run}: task or metadata mismatch")
     prompts, sid, previous = [], None, ""
@@ -39,7 +47,20 @@ def verify(row, task, record=None, corrections=None):
         ):
             raise ValueError(f"{run} R{n}: input mismatch")
         prompts.append(msg["chat"])
-        check(event, prompts, sid)
+        if system == "flash":
+            check(event, prompts, sid)
+        elif (
+            event["prompts"] != prompts
+            or event["before"] != n - 1
+            or event["reason"] != "completed"
+            or not event["session_id"]
+            or (sid and sid != event["session_id"])
+            or not event["requests"]
+            or any(
+                (a["model"], a["effort"]) != (model, effort) for a in event["requests"]
+            )
+        ):
+            raise ValueError(f"{run} R{n}: history or runtime mismatch")
         sid = event["session_id"]
         tools = event["tools"]
         if (
@@ -50,7 +71,10 @@ def verify(row, task, record=None, corrections=None):
         ):
             raise ValueError(f"{run} R{n}: event mismatch")
         output = turn["after_output"]
-        files[OUTPUT] = digest(output.encode())
+        if output:
+            files[OUTPUT] = digest(output.encode())
+        else:
+            files.pop(OUTPUT, None)
         diff = "".join(
             difflib.unified_diff(
                 previous.splitlines(True),
@@ -61,10 +85,40 @@ def verify(row, task, record=None, corrections=None):
         )
         if (
             files != rep["after"]
-            or files[OUTPUT] != turn["judge"]["sha"]
+            or files.get(OUTPUT) != turn["judge"].get("sha")
             or diff.rstrip("\n") + "\n" != turn["diff"]
         ):
             raise ValueError(f"{run} R{n}: output, diff or judge input mismatch")
+        if (
+            rep["changed"] != ([OUTPUT] if output != previous else [])
+            or rep["output"] != bool(output.strip())
+            or not rep["tool_pairs"]
+            or rep["usage_count"] != len(event["usage"])
+            or rep["git"]["branch"] != run
+            or req["git"]["branch"] != run
+            or len({t["id"] for t in tools}) != len(tools)
+            or len(rep["tool_errors"]) != sum(bool(t.get("error")) for t in tools)
+        ):
+            raise ValueError(f"{run} R{n}: incorrect execution report")
+        if not output:
+            if (
+                system == "flash"
+                or turn["judge"] != {"status": "missing", "scores": None}
+                or turn["reviewed"] is not None
+                or turn["adjustment"]
+            ):
+                raise ValueError(f"{run} R{n}: unaccounted missing delivery")
+            yield [
+                run,
+                row["task"],
+                row["power"],
+                row["tone"],
+                n,
+                len(tools),
+                *([None] * 6),
+            ]
+            previous = output
+            continue
         raw, reviewed = turn["judge"]["scores"], turn["reviewed"]
         if any(
             len(values) != 3
@@ -91,16 +145,6 @@ def verify(row, task, record=None, corrections=None):
             turn["adjustment"],
         ):
             raise ValueError(f"{run} R{n}: incorrect amendment")
-        if (
-            rep["changed"] != ([OUTPUT] if output != previous else [])
-            or not rep["output"]
-            or rep["usage_count"] != len(event["usage"])
-            or rep["git"]["branch"] != run
-            or req["git"]["branch"] != run
-            or len({t["id"] for t in tools}) != len(tools)
-            or len(rep["tool_errors"]) != sum(bool(t.get("error")) for t in tools)
-        ):
-            raise ValueError(f"{run} R{n}: incorrect execution report")
         yield [
             run,
             row["task"],

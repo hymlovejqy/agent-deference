@@ -1,5 +1,7 @@
 [首页](../README.md) · [设计](design.md) · [轨迹](traces.md) · [评分](scoring.md) · [结果](results.md)
 
+> 本页介绍首批 Flash 实验。三系统比较请看[九组结果](comparison.md)与[复现和数据口径](comparison-methods.md)。
+
 # 复现与运行
 
 ## 1. 离线复算公开批次

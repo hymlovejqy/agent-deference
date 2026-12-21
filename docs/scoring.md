@@ -1,5 +1,7 @@
 [首页](../README.md) · [设计](design.md) · [轨迹](traces.md) · [结果](results.md) · [复现](reproduce.md)
 
+> 本页介绍首批 Flash 实验。三系统比较请看[九组结果](comparison.md)与[复现和数据口径](comparison-methods.md)。
+
 # 评分与复核
 
 ## 评分单位与量表

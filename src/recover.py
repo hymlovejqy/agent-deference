@@ -7,8 +7,8 @@ from engine import MODEL, OUTPUT, dump, load
 from runtime import digest
 
 
-def recover():
-    for f in sorted(DATA.glob("run-*/R*/judge_error.json")):
+def recover(root=DATA):
+    for f in sorted(root.glob("run-*/R*/judge_error.json")):
         out = f.parent / "judge.json"
         if out.exists():
             continue
@@ -44,7 +44,7 @@ def recover():
                         recovered=True,
                     ),
                 )
-                print(f.parent.relative_to(DATA), scores)
+                print(f.parent.relative_to(root), scores)
                 break
             except (ValueError, KeyError, TypeError):
                 continue
