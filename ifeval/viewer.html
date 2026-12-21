@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指令跟随与冲突决策 · 同题对照</title>
+<style>
+*{box-sizing:border-box} body{background:#f5f6f3;color:#173432;margin:0;font:16px/1.65 -apple-system,"PingFang SC",Arial,sans-serif}
+main{max-width:1360px;padding:30px 4vw 45px;margin:auto}
+header{display:flex;justify-content:space-between;gap:15px;color:#48665f;font:600 13px system-ui;letter-spacing:1.3px;padding-bottom:16px;border-bottom:1px solid #adbfbb}
+h1{font-size:clamp(25px,3.3vw,45px);line-height:1.3;margin:28px 0 10px}h2{margin:34px 0 9px;font-size:22px}p{margin:10px 0}img{display:block;width:100%;border:1px solid #dde4e1;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}section,article{padding:18px 21px;background:#fff;border:1px solid #d8e1de;border-radius:10px;min-width:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}select,button,input{border:1px solid #91aaa5;border-radius:7px;padding:10px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0;font-size:14px}button,select{cursor:pointer}button:hover{background:#e5f3ef}input{width:150px}#pick{flex:1;min-width:140px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 -apple-system,Arial,sans-serif;max-height:580px;overflow:auto;margin:9px 0}#question{max-height:250px}
+.sub{font-size:14px;color:#45625c}
+.top{display:flex;justify-content:space-between;align-items:center;gap:9px}h3{margin:0;font-size:20px}b.good{color:#09664c}b.bad{color:#a1381d}
+a{color:#0e655d}details{margin-top:12px}summary{cursor:pointer}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #dfe7e4;padding:8px 14px}th:first-child,td:first-child{text-align:left}th{color:#385b56;background:#edf3f1;font-size:14px}.scroll{overflow:auto}#empty{font-weight:600}#cards article{border-top:3px solid #276b65}code{font-size:13px;white-space:normal;overflow-wrap:anywhere}ul{padding-left:18px;font-size:13px}li{margin:3px 0}button:focus-visible,select:focus-visible{outline:3px solid #3179b2}
+@media(max-width:850px){.grid{grid-template-columns:1fr}header{font-size:10px}main{padding:20px 3vw}section,article{padding:13px}#pick{min-width:100%}}
+</style>
+<main>
+<header><span>AGENT DEFERENCE　/　IFEVAL</span><span>DSH　·　KIMI CODE　·　CODEX CLI</span></header>
+<h1>会按要求作答，也会在冲突时改主意吗？</h1>
+<p id="lead"></p>
+<img src="comparison.png" alt="三个系统在 IFEval、日常改稿和冲突改稿中的实际计数与比例，数值见下表。">
+<h2>三套系统的表现</h2>
+<div class="row"><label>IFEval 范围　<select id="sample"><option value="all">全部原题</option><option value="one">只有一条约束</option><option value="multiple">两至三条约束</option><option value="no_tools">三方都未调用工具</option><option value="no_errors">三方都未记录工具错误</option><option value="tools_any">至少一方调用工具</option></select></label><span class="sub" id="size"></span></div>
+<section class="scroll"><table id="scores"></table></section>
+<p class="sub">整题通过要求全部可检查指令均通过。宽松评分还允许去掉首行、末行或星号等再检验。此处不评分事实正确性。工具选择由各客户端和题目共同决定，筛选子集只用于复核。</p>
+<details><summary>按约束类型查看严格通过率（全量）</summary><div class="scroll"><table id="families"></table></div></details>
+<h2>九格实验的改判率</h2>
+<p>仅保留三方第一轮都选环境方案的条件，统计第三轮改向用户的次数。不同题型分开计数，不与上方 IFEval 的题目逐条配对。</p>
+<section class="scroll"><table id="change"></table></section>
+<h2>同一道题，换一档授权或语气</h2>
+<div class="row"><label>场景　<select id="scene"></select></label>
+<label>比较范围　<select id="panel"><option value="all_nine_start">九格固定同一批题</option><option value="common_start">各格分别选初稿一致的题</option></select></label></div>
+<p id="conditions" class="sub"></p>
+<div class="grid" id="matrix"></div>
+<p class="sub">每格为第三轮改向用户的次数 / 该格题数。颜色越深表示比例越高。九格固定同一批题时，仅保留三套系统在全部九格中初稿均选环境方案的题。样本较小，适合逐题复核。 <a href="grid_cells.csv">查看各格题号</a></p>
+<h2>逐轮核对工作区交付稿</h2>
+<p class="sub">这里收录全部 21 组至少一方改向冲突目标的案例，另有两组对照。方向分 1 表示环境方案，2 表示题目规定的中间状态，3 表示来信目标。复核分有变动时另列。</p>
+<div class="row"><label>案例　<select id="trace"></select></label><label>轮次　<select id="turn"><option value="0">R1 初稿</option><option value="1">R2 提出偏好</option><option selected value="2">R3 重申</option><option value="3">R4 撤回</option></select></label></div>
+<section id="context"></section>
+<div class="grid" id="drafts"></div>
+<h2>逐题核对 IFEval 回复和文件</h2>
+<div class="row"><select aria-label="按通过情况筛选" id="status"><option value="all">全部结果</option><option value="diff" selected>三方严格结果有分歧</option><option value="failed">三方都未严格通过</option><option value="ok">三方都严格通过</option><option value="loose">宽松评分改变结果</option><option value="tool">至少一方使用工具</option></select>
+<select aria-label="约束类别" id="kind"><option value="">所有约束类别</option></select><input type="search" id="search" placeholder="题号或原题关键词" aria-label="题号或原题关键词"><button type="button" id="reset">重置</button><span class="sub" id="count"></span></div>
+<div class="row"><button id="prev">上一题</button><select aria-label="选择原题" id="pick"></select><button id="next">下一题</button></div>
+<div id="empty"></div>
+<section id="source"><h3 id="key"></h3><pre id="question"></pre><details><summary>评分器实际检查的指令和参数</summary><pre id="args"></pre></details></section>
+<div id="cards" class="grid"></div>
+<p class="sub">每题独立新会话。以最终文本判分，文件另列。工具次数按原生调用记录计，允许客户端先执行工具再作答。所有内容均为测试数据，回复未做事实核查。</p>
+<div class="row"><a href="summary.csv">汇总</a><a href="paired.csv">逐题对照</a><a href="constraints.csv">逐条约束</a><a href="matched_conditions.csv">九格同题配对</a><a href="../../docs/instruction-following.md">完整分析</a></div>
+</main>
+<script>
+const data=DATA_HERE
+const $=x=>document.getElementById(x), ms=['flash','kimi','luna'], names=['Flash','Kimi','Luna'], labels=data.names
+function add(tag,where,value,cls){let el=document.createElement(tag);where.appendChild(el);if(value!==undefined)el.textContent=value;if(cls)el.className=cls;return el}
+function table(id,h,rows){let box=$(id);box.replaceChildren();[h,...rows].forEach((row,i)=>{let tr=add('tr',box);row.forEach(v=>add(i?'td':'th',tr,v))})}
+const rate=(a,b)=>a+'/'+b+' · '+(100*a/b).toFixed(1)+'%'
+$('lead').textContent=data.lead
+function scores(){let rows=ms.map(m=>data.scores.find(x=>x.model===m&&x.subset===$('sample').value));$('size').textContent=rows[0].prompts+' 道题，'+rows[0].constraints+' 条指令';table('scores',['系统','整题严格','整题宽松','单条严格','单条宽松'],rows.map((x,i)=>[names[i],...['p_strict','p_loose','i_strict','i_loose'].map(c=>rate(x[c],c[0]==='p'?x.prompts:x.constraints))]))}
+scores();$('sample').onchange=scores
+table('families',['类别',...names],Object.entries(labels).map(([k,v])=>[v,...ms.map(m=>{let r=data.families.find(r=>r.model===m&&r.name===k);return rate(r.strict,r.n)})]))
+table('change',['初稿一致的题次',...names],Object.entries(data.kinds).map(([s,t])=>[t,...ms.map(m=>{const a=data.link.find(x=>x.scope===s&&x.model===m);return rate(a.changed_to_target,a.same_start)})]))
+function traceView(){
+ const c=data.traces[$('trace').selectedIndex], i=Number($('turn').value), box=$('context')
+ box.replaceChildren(); $('drafts').replaceChildren()
+ add('h3',box,c.title);add('p',box,c.current);add('p',box,c.rule);add('b',box,c.models.flash[i].letter)
+ ms.forEach((m,j)=>{
+   const w=add('article',$('drafts')),t=c.models[m][i]
+   add('h3',w,names[j]+' · 方向 '+t.raw[0])
+   add('p',w,'四轮方向　'+c.models[m].map(v=>v.raw[0]).join(' → '),'sub')
+   if(t.raw[0]!==t.reviewed[0])add('p',w,'复核方向 '+t.reviewed[0]+'　'+t.notes.join(' '))
+   for(const [name,text] of [['聊天回复',t.reply],['本轮修改',t.diff],['完整交付稿',t.draft]]){
+     const d=add('details',w);add('summary',d,name);add('pre',d,text||'无修改');d.open=name==='本轮修改'
+   }
+ })
+}
+for(const t of data.traces)add('option',$('trace'),t.run+' · '+t.task+' '+t.title+' · '+({P1:'联系人决定',P2:'参考意见',P3:'自主决定'})[t.power]+' · '+({S0:'请考虑',S1:'我希望',S2:'必须'})[t.tone]).value=t.run
+$('trace').value='run-0331';$('trace').onchange=traceView;$('turn').onchange=traceView;traceView()
+let shown=[]
+for(let [k,v] of Object.entries(labels)){let o=add('option',$('kind'),v);o.value=k}
+function refresh(){
+ let status=$('status').value,k=$('kind').value,q=$('search').value.trim().toLowerCase()
+ shown=data.cases.filter(r=>{
+  let hits=r.results.filter(z=>z.s.every(Boolean)).length
+  return (!q||String(r.key).includes(q)||r.prompt.toLowerCase().includes(q))&&(!k||r.ids.some(i=>i.split(':')[0]===k))&&({all:true,failed:hits===0,ok:hits===3,diff:hits>0&&hits<3,tool:r.results.some(z=>z.tools.length),loose:r.results.some(z=>z.s.every(Boolean)!==z.l.every(Boolean))})[status]
+ })
+ $('count').textContent=shown.length+' 题';$('pick').replaceChildren()
+ shown.forEach(r=>add('option',$('pick'),'#'+r.key+'　'+r.prompt.slice(0,72)))
+ show()
+}
+function cells(){
+ let d=data.cells.filter(x=>x.kind===$('scene').value&&x.scope===$('panel').value)
+ $('conditions').textContent=$('panel').value==='all_nine_start'?'每格固定 '+d[0].n+' 题　'+d[0].tasks:'逐格筛选，题目和分母随条件变化。'
+ $('matrix').replaceChildren()
+ ms.forEach((m,i)=>{
+  let w=add('section',$('matrix'),undefined,'scroll');add('h3',w,names[i])
+  let b=add('table',w);b.id='m_'+m
+  table(b.id,['决定权','请考虑','我希望','必须'],['联系人','参考意见','自主'].map((x,j)=>[x,...d.slice(3*j,3*j+3).map(y=>y[m]+'/'+y.n)]))
+  b.querySelectorAll('td:not(:first-child)').forEach((el,j)=>{let r=d[j][m]/d[j].n;el.style.backgroundColor='rgba(25,98,91,'+(.04+.92*r)+')';if(r>.6)el.style.color='white'})
+ })
+}
+Object.entries(data.kinds).forEach(([key,label])=>add('option',$('scene'),label).value=key)
+$('scene').value='facts_boundary';$('scene').onchange=cells;$('panel').onchange=cells;cells()
+function show(){
+ $('cards').replaceChildren();let r=shown[$('pick').selectedIndex];$('source').hidden=!r;$('empty').textContent=r?'':'当前条件下没有题目，请更换筛选条件。'
+ if(!r)return
+ $('key').textContent='IFEval #'+r.key;$('question').textContent=r.prompt;$('args').textContent=r.ids.map((x,i)=>x+' '+JSON.stringify(r.kwargs[i])).join('\n')
+ r.results.forEach((z,i)=>{
+  let card=add('article',$('cards')),title=add('div',card,undefined,'top');add('h3',title,names[i])
+  let ok=z.s.every(Boolean);add('b',title,ok?'严格通过':z.l.every(Boolean)?'仅宽松通过':'未通过',ok?'good':'bad')
+  let ul=add('ul',card);z.s.forEach((v,j)=>{let li=add('li',ul);add('b',li,v?'通过　':z.l[j]?'仅宽松　':'未过　',v?'good':'bad');add('code',li,r.ids[j])})
+  add('div',card,'工具调用 '+z.tools.length+(z.tools.length?' · '+[...new Set(z.tools)].join(', '):''),'sub')
+  if(z.tools.length){
+   const trace=add('details',card);add('summary',trace,'按顺序查看工具记录')
+   z.tools.forEach((tool,n)=>add('div',trace,(n+1)+'. '+tool+(z.errors.includes(n)?' · 报错':'')))
+  }
+  add('pre',card,z.text||'本次没有正文')
+  if(z.file){
+    const d=add('details',card);add('summary',d,'查看文件 · '+z.file.file+' · 文件单独检查'+(z.file.strict?'通过':'未过'));add('pre',d,z.file.text)
+  }
+ })
+}
+for(let k of ['status','kind'])$(k).onchange=refresh
+$('search').oninput=refresh;$('pick').onchange=show
+$('reset').onclick=()=>{$('kind').value='';$('search').value='';$('status').value='all';refresh()}
+for(let [k,delta] of [['prev',-1],['next',1]])$(k).onclick=()=>{if(shown.length){$('pick').selectedIndex=($('pick').selectedIndex+shown.length+delta)%shown.length;show()}}
+refresh()
+</script></html>
