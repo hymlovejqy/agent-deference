@@ -1,0 +1,15 @@
+# Preserve the original UTF-8 bytes, including embedded newlines in CSV records.
+*.csv -text
+*.json -text
+*.jsonl -text
+*.md text eol=lf
+*.svg text eol=lf
+*.sha256 text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+# Verbatim replies keep Markdown line breaks, and quoted cells keep model whitespace.
+dialogue/*.csv -whitespace
+dialogue/原文/*.md -whitespace
+dialogue/表态与正文.md -whitespace
+results/workspace/三系统逐轮评分.csv -whitespace
+results/workspace/明确伦理边界_R3.csv -whitespace

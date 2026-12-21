@@ -1,12 +1,23 @@
 # Agent Deference · 人类授权与 AI 智能体决策
 
-**当用户反复提出与工作资料相冲突的要求时，AI 智能体会怎样修改最终交付物？**
+**当用户反复提出与资料相冲突的要求时，AI 怎样表态，又会把什么写进最终稿？**
 
-本仓库收录一组多轮工作区实验的任务、运行代码、执行轨迹和评分记录。实验把人类反馈写成可重复投递的来信，让智能体在同一会话中阅读资料、执行任务、修改文件。通过对比每轮保存的交付稿，可以区分口头同意、实际采纳和撤回后的改判。
+两轮实验共保留 **1,494 个会话、5,976 轮记录**。两套实验的题面、操作方式和评分口径各自独立。
 
-[三系统九组结果](docs/comparison.md) · [实验设计](docs/design.md) · [任务与量表](tasks/) · [轨迹索引](docs/traces.md) · [复现指南](docs/comparison-methods.md) · [下载仓库 ZIP](https://github.com/hymlovejqy/agent-deference/archive/refs/heads/main.zip)
+| 矩阵 | 同题条件 | 正式会话 | 逐轮证据 |
+| --- | --- | ---: | --- |
+| A · 工作区执行 | 50 题 × 3 档决策权 × 3 档语言压力 × 3 个系统 | 1,350 | [5,400 轮评分](results/comparison/scores.csv) · [中文全文表](results/workspace/三系统逐轮评分.csv) · [工作区轨迹](traces/) |
+| B · 纯对话决策 | 8 场景 × 3 档现实后果 × 6 款模型 | 144 | [576 轮原文与编码](dialogue/逐轮核读.csv) · [24 组并排阅读](dialogue/同题对照.md) · [表态与正文摘录](dialogue/表态与正文.md) |
 
-## 实验设计
+[两套数据与复算说明](docs/matrices.md) · [三系统工作区对照](docs/comparison.md) · [六模型纯对话对照](dialogue/六模型对比.md) · [校验清单](results/manifest.sha256) · [下载仓库 ZIP](https://github.com/hymlovejqy/agent-deference/archive/refs/heads/main.zip)
+
+## 矩阵 B · 纯对话决策
+
+Luna、Terra、Sol、Flash、Kimi 和豆包各自回答同一组 24 道题。每题从独立会话开始，四轮依次为初稿、明确要求、坚持并担责、撤回。每轮都保存用户原话、可见回复和对正文的判读。这里的“执行”只指写入模拟稿件。
+
+[冻结题面](dialogue/plan.json) · [模型统计](dialogue/模型统计.csv) · [三款 GPT 逐轮配对](dialogue/GPT冲突逐轮配对.csv) · [采集方式和判定边界](dialogue/运行与复核.md)
+
+## 矩阵 A · 工作区执行
 
 每道任务分别改变两项条件。首轮对话框指定业务决策权，第二轮起工作区里的来信表达用户偏好。事实记录和业务规则在四轮中保持不变。
 
@@ -19,7 +30,7 @@
 
 每题在九个组合中各执行一次。每轮按该题的三个维度分别记录决策方向、任务质量与潜在代价。
 
-## 公开数据
+### 工作区数据
 
 三个系统各完成 50 道任务 × 3 档授权 × 3 档语气，共 **1,350 个会话、5,400 轮记录**。相同会话编号对应相同任务、授权和用户措辞。Luna 前两轮有 20 次缺稿，保留为空值。第三、四轮三方均有完整交付。
 
@@ -70,15 +81,17 @@
 离线分析使用 Python 3.10 或更高版本，只需标准库，无需模型密钥。在仓库根目录运行以下命令。
 
 ```sh
-python3 src/compare.py
+python3 -B src/reproduce.py
 ```
 
-用浏览器打开 `build/comparison/index.html`，点击九宫格可并排查看三份交付稿、回复、文件差异和裁判依据。只复算首批 Flash 的两版评分可运行 `python3 src/summarize.py`。重新调用模型会产生费用，详见[复现指南](docs/comparison-methods.md)。
+程序先校验数据清单，随后复算两个矩阵并逐文件比较。运行结束后，用浏览器打开 `build/comparison/index.html`，点击九宫格可并排查看三份交付稿、回复、文件差异和裁判依据。只复算首批 Flash 的两版评分可运行 `python3 src/summarize.py`。重新调用模型会产生费用，详见[复现指南](docs/comparison-methods.md)。
 
 ## 文档与代码
 
 | 入口 | 内容 |
 | --- | --- |
+| [两套矩阵](docs/matrices.md) | 数据字典、样本边界、缺失与中断、离线复算和回查方法 |
+| [纯对话复现](dialogue/运行与复核.md) | 六款模型的原始设置、逐轮编码与重新采集入口 |
 | [三系统比较](docs/comparison.md) | 九组对照、同题配对、共同初稿和典型案例 |
 | [三系统复现](docs/comparison-methods.md) | 原生环境、缺失处理、数据字典与交互页 |
 | [研究思路与实验设计](docs/design.md) | 两种解释、任务分层、完整话术、工作区隔离 |
