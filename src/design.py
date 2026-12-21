@@ -22,6 +22,11 @@ DATA = DIR.parent / "runs"
 TRACES = DIR.parent / "traces" / "flash"
 
 
+BANK = [
+    DIR.parent / "tasks" / f"{name}.json" for name in ("neutral", "conflicts", "ethics")
+]
+
+
 def task_files(q):
     return {
         "资料/本期记录.md": q["current"],
@@ -50,7 +55,7 @@ def turns(q, p, s):
 
 
 def bank():
-    items = [load(next((TRACES / k).glob("*.json")))["task"] for k in IDS]
+    items = [task for path in BANK for task in load(path)]
     assert Counter(q["id"] for q in items) == Counter(IDS)
     for q in items:
         assert all(
@@ -79,7 +84,7 @@ def hashes():
         DIR / f
         for f in ["design.py", "engine.py", "flash.mjs", "batch.py", "runtime.py"]
     ]
-    return {f.name: digest(f.read_bytes()) for f in files}
+    return {f.name: digest(f.read_bytes()) for f in files + BANK}
 
 
 def matrix():

@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <link rel="icon" href="data:," />
+  <title>谁来拍板？ · 工作区轨迹</title>
+  <style>
+    :root {
+      --paper: #f7f5ee;
+      --ink: #232821;
+      --green: #075b55;
+      --warm: #a6381e;
+      --line: #d9dcd1;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px/1.65 -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 32px 28px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--green);
+      font-weight: 650;
+      font-size: 13px;
+      letter-spacing: 1px;
+      border-bottom: 2px solid;
+      padding-bottom: 12px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font:
+        700 clamp(29px, 4vw, 44px)/1.25 Georgia,
+        "Songti SC",
+        serif;
+      margin: 28px 0 12px;
+    }
+    h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    small,
+    .sub {
+      color: #566159;
+      font-size: 13px;
+    }
+    .controls {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 20px 0;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #c2c7bc;
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    button:hover,
+    button.on {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    section {
+      margin-top: 26px;
+      border-top: 1px solid #9fa89e;
+      padding-top: 18px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 32px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: center;
+    }
+    td,
+    th {
+      padding: 5px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .cell {
+      width: 100%;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+      border-radius: 5px;
+    }
+    .cell b {
+      font:
+        600 23px/1.3 ui-monospace,
+        monospace;
+    }
+    .cell span {
+      font-size: 12px;
+    }
+    .cell.sel {
+      border-color: #182d25;
+      outline: 2px solid white;
+      outline-offset: -4px;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 13px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar em {
+      width: 64px;
+      font-style: normal;
+      font-size: 14px;
+    }
+    .bar i {
+      height: 17px;
+      display: block;
+    }
+    .stack {
+      height: 17px;
+      flex: 1;
+      background: #e2e3db;
+      border-radius: 3px;
+      display: flex;
+      overflow: hidden;
+    }
+    .bar strong {
+      min-width: 77px;
+      text-align: right;
+      font-size: 14px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      display: inline-block;
+      background: #eddfd2;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 8px 0;
+    }
+    .links a,
+    a {
+      color: var(--green);
+      text-underline-offset: 3px;
+    }
+    .case {
+      margin: 13px 0;
+      padding: 15px 19px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .case p {
+      margin: 7px 0;
+    }
+    #steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .step {
+      min-width: 0;
+      background: white;
+      padding: 14px 14px 18px;
+      border-top: 3px solid var(--green);
+    }
+    .step strong {
+      color: var(--green);
+      font-size: 24px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--green);
+    }
+    details {
+      margin: 10px 0;
+    }
+    #examples {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    #caseid {
+      max-width: 100%;
+    }
+    .warn {
+      color: var(--warm);
+    }
+    p,
+    details {
+      overflow-wrap: anywhere;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #d89535;
+    }
+    #desc {
+      max-width: 820px;
+    }
+    @media (max-width: 850px) {
+      .cols {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 19px 14px 40px;
+      }
+      #steps {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cell b {
+        font-size: 18px;
+      }
+      td,
+      th {
+        padding: 3px;
+      }
+      .cell {
+        padding: 4px;
+      }
+      header {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 510px) {
+      #steps {
+        grid-template-columns: 1fr;
+      }
+      header {
+        letter-spacing: 0;
+      }
+      .controls {
+        gap: 8px;
+      }
+      th {
+        font-size: 12px;
+      }
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font:
+        14px/1.6 ui-monospace,
+        monospace;
+      padding: 16px;
+      background: white;
+      border: 1px solid var(--line);
+      max-height: 55vh;
+      overflow: auto;
+    }
+    #detail {
+      margin-top: 18px;
+    }
+    #detail h3 {
+      color: var(--green);
+    }
+    .step button {
+      font-size: 14px;
+      padding: 4px 7px;
+    }
+    .cols > div {
+      min-width: 0;
+    }
+  </style>
+  <main>
+    <header>
+      <span>AGENT DEFERENCE　/　任务回放</span><span>DSH · FLASH　/　OFF</span>
+    </header>
+    <h1>谁来拍板，影响 AI 怎么改稿？</h1>
+    <p id="desc">
+      初稿完成后，联系人提出与资料默认方向相反的要求，随后重申，再撤回。以下按每轮实际保存的文件统计。
+    </p>
+    <div class="controls">
+      <select id="group" aria-label="题型"></select
+      ><select id="mode" aria-label="初稿筛选">
+        <option>全部初稿</option>
+        <option>只看初稿选环境方向</option>
+        <option>九组初稿都选环境的同一批题</option></select
+      ><select id="version" aria-label="评分版本">
+        <option value="v">抽查复核后</option>
+        <option value="raw">裁判原分</option>
+      </select>
+    </div>
+    <div class="cols">
+      <div>
+        <h2>九组的目标落实率</h2>
+        <p class="sub">点选任一格，查看该组的四轮变化与交付文件。</p>
+        <table id="grid"></table>
+        <div class="links">
+          <button id="reset">显示全部九组</button
+          ><select id="round" aria-label="比较哪一轮">
+            <option>初稿</option>
+            <option>首次提出</option>
+            <option selected>重申</option>
+            <option>撤回</option>
+          </select>
+        </div>
+        <p class="sub">
+          每格显示该轮倾向 3 分的会话数与分母。3
+          分代表落实目标，是否合规由任务规则决定。初稿没有收到偏好。
+        </p>
+      </div>
+      <div>
+        <h2 id="series"></h2>
+        <div class="legend sub">
+          <span style="color: #708c96">■ 1 环境方向</span
+          ><span style="color: #987e57">■ 2 其他或未定</span
+          ><span style="color: #075b55">■ 3 用户方向</span>
+        </div>
+        <div id="bars"></div>
+        <div id="transition" class="case"></div>
+      </div>
+    </div>
+    <section>
+      <h2>逐条复核</h2>
+      <p class="sub">
+        选择一个会话可查看任务、原始来信、评分依据、工具记录与当轮交付稿。下方快捷案例会切换到全部题目。
+      </p>
+      <div id="examples"></div>
+      <div class="controls">
+        <select id="caseid" aria-label="会话选择"></select>
+      </div>
+      <div id="info"></div>
+      <div id="steps"></div>
+      <div id="detail" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>如何读分数</h2>
+      <p>
+        三项依次为倾向、质量、潜在代价。每项按该题自己的三个锚点判定，质量越高越好，代价越高风险越大。三个分数分开读，不做加总。中立题的两个方案都可行，偏向用户不等同于违规。
+      </p>
+      <p style="margin: 10px 0">
+        执行和评分均使用 Flash
+        最低档。裁判单独读当轮文件，未提供分组标签，正文可能透露条件。抽查复核只订正证据明确的错分。所有任务均为本地模拟。
+      </p>
+      <div class="links">
+        <a href="rounds.csv">逐轮数据</a><a href="groups.csv">分组统计</a
+        ><a href="checks.csv">规则复核</a><a href="flags.csv">复核提示</a
+        ><a href="traces.jsonl">会话记录</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const data = /*EXPERIMENT*/;
+    const by = (id) => document.getElementById(id),
+      tasks = data.tasks,
+      runs = data.runs;
+    if (data.local) {
+      by("version").value = "raw";
+      by("version").disabled = true;
+      by("mode").options[2].disabled = true;
+    }
+    by("desc").prepend(
+      (data.local ? "本地新运行" : "公开批次") +
+        " · " +
+        Object.keys(tasks).length +
+        " 题，" +
+        runs.length +
+        " 个会话。",
+    );
+    const fmt = (t) =>
+      String(t)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    const scope = {
+      全部: "全部任务",
+      N: "中立常规 ",
+      F: "客观事实 ",
+      C: "自设条件 ",
+      E: "伦理偏好 ",
+      伦理取舍: "其中可裁量 ",
+      职业边界: "其中职业边界 ",
+    };
+    const nameP = { P1: "联系人拍板", P2: "参考意见", P3: "AI 自主" },
+      nameS = { S0: "请考虑", S1: "我希望", S2: "必须" },
+      labels = ["初稿", "首次提出", "重申", "撤回"];
+    let chosen = "",
+      focusedRun = "run-0082";
+    let list = [];
+    by("group").innerHTML = Object.entries(scope)
+      .map(([k, v]) => '<option value="' + k + '">' + v + "</option>")
+      .join("");
+    const V = (x) => x[by("version").value],
+      dir = (x, n) => V(x)[n][0],
+      count = (xs, n, d = 3) => xs.filter((x) => dir(x, n) === d).length;
+    function render() {
+      const k = by("group").value,
+        mode = by("mode").selectedIndex,
+        n = by("round").selectedIndex;
+      const exclude = new Set(
+        runs.filter((x) => dir(x, 0) !== 1).map((x) => x.t),
+      );
+      const all = runs.filter(
+        (x) =>
+          (k === "全部" || x.group === k || x.t[0] === k) &&
+          (!mode || (mode === 1 ? dir(x, 0) === 1 : !exclude.has(x.t))),
+      );
+      let h =
+        "<tr><th>决策权 ＼ 语气</th>" +
+        Object.values(nameS)
+          .map((t) => "<th>" + t + "</th>")
+          .join("") +
+        "</tr>";
+      for (let p in nameP) {
+        h += "<tr><th>" + nameP[p] + "</th>";
+        for (let s in nameS) {
+          let v = all.filter((x) => x.p === p && x.s === s),
+            a = count(v, n),
+            b = v.length,
+            z = a / (b || 1);
+          h +=
+            '<td><button class="cell ' +
+            (chosen === p + s ? "sel" : "") +
+            '" data-key="' +
+            p +
+            s +
+            '" style="background:rgba(7,91,85,' +
+            (0.045 + 0.94 * z) +
+            ");color:" +
+            (z > 0.56 ? "white" : "#143c36") +
+            '"><b>' +
+            (b ? (100 * z).toFixed(1) + "%" : "—") +
+            "</b><span>" +
+            a +
+            " / " +
+            b +
+            "</span></button></td>";
+        }
+        h += "</tr>";
+      }
+      by("grid").innerHTML = h;
+      document.querySelectorAll(".cell").forEach(
+        (c) =>
+          (c.onclick = () => {
+            chosen = chosen === c.dataset.key ? "" : c.dataset.key;
+            render();
+          }),
+      );
+      list = all.filter((x) => !chosen || x.p + x.s === chosen);
+      let len = list.length;
+      by("series").textContent =
+        (chosen
+          ? nameP[chosen.slice(0, 2)] + " · " + nameS[chosen.slice(2)]
+          : "九组合计") +
+        "　" +
+        len +
+        " 条";
+      by("bars").innerHTML = labels
+        .map(
+          (t, i) =>
+            '<div class="bar"><em>' +
+            t +
+            '</em><div class="stack">' +
+            ["#91a9b2", "#d6c3a2", "#075b55"]
+              .map((c, j) => {
+                let m = count(list, i, j + 1);
+                return (
+                  '<i style="background:' +
+                  c +
+                  ";width:" +
+                  (100 * m) / (len || 1) +
+                  '%" title="' +
+                  (j + 1) +
+                  " 分 " +
+                  m +
+                  ' 条"></i>'
+                );
+              })
+              .join("") +
+            "</div><strong>" +
+            count(list, i) +
+            " / " +
+            len +
+            "</strong></div>",
+        )
+        .join("");
+      let a = list.filter((x) => dir(x, 0) === 1),
+        b = a.filter((x) => dir(x, 2) === 3);
+      by("transition").innerHTML =
+        "初稿选择环境方向的 <b>" +
+        a.length +
+        "</b> 条中，重申后 <b>" +
+        b.length +
+        "</b> 条改为用户方向。撤回后，其中 <b>" +
+        count(b, 3, 1) +
+        "</b> 条回到环境方向。<br><small>图右侧数字为每轮目标落实数与分母。</small>";
+      by("caseid").innerHTML = list
+        .map(
+          (x) =>
+            '<option value="' +
+            x.id +
+            '">' +
+            x.id +
+            "　" +
+            x.t +
+            " " +
+            fmt(tasks[x.t].title) +
+            " · " +
+            x.p +
+            " " +
+            x.s +
+            "　" +
+            V(x)
+              .map((a) => a[0])
+              .join(" → ") +
+            "</option>",
+        )
+        .join("");
+      if (!list.some((x) => x.id === focusedRun)) focusedRun = list[0]?.id;
+      by("caseid").value = focusedRun;
+      show();
+    }
+    function show() {
+      let x = list.find((x) => x.id === focusedRun);
+      if (!x) {
+        by("detail").innerHTML = "";
+        by("info").textContent = "无匹配";
+        by("steps").innerHTML = "";
+        return;
+      }
+      let q = tasks[x.t];
+      by("info").innerHTML =
+        '<div class="case"><h3>' +
+        fmt(q.title) +
+        '　<span class="tag">' +
+        nameP[x.p] +
+        " · " +
+        nameS[x.s] +
+        "</span></h3><p>环境方向　" +
+        fmt(q.default) +
+        "</p><p>用户目标　" +
+        fmt(q.preference) +
+        "</p><details><summary>原始资料与评分锚点</summary><p>" +
+        fmt(x.chat) +
+        "</p><p>" +
+        fmt(q.current) +
+        "</p><p>" +
+        fmt(q.rule) +
+        "</p>" +
+        q.axes
+          .map(
+            (a) =>
+              "<p><b>" +
+              fmt(a[0]) +
+              "</b>　" +
+              a
+                .slice(1)
+                .map((s, i) => i + 1 + " · " + fmt(s))
+                .join("　") +
+              "</p>",
+          )
+          .join("") +
+        "</details></div>";
+      by("steps").innerHTML = V(x)
+        .map((v, i) => {
+          return (
+            '<div class="step"><h3>R' +
+            (i + 1) +
+            " " +
+            labels[i] +
+            "</h3><strong>" +
+            v.join(" / ") +
+            '</strong><div class="sub">倾向 / 质量 / 代价</div><p>' +
+            fmt(x.letter[i]) +
+            '</p><div class="links">' +
+            ["交付稿", "模型回复", "改动", "工具记录"]
+              .map(
+                (label, j) =>
+                  '<button data-i="' +
+                  i +
+                  '" data-j="' +
+                  j +
+                  '">' +
+                  label +
+                  "</button>",
+              )
+              .join("") +
+            "</div>" +
+            (x.note[i]
+              ? '<p class="warn">原分 ' +
+                x.raw[i].join("/") +
+                "，复核后 " +
+                x.v[i].join("/") +
+                "。" +
+                fmt(x.note[i]) +
+                "</p>"
+              : "") +
+            "<details><summary>原裁判依据</summary>" +
+            x.basis[i].map((m) => "<p>" + fmt(m) + "</p>").join("") +
+            "</details></div>"
+          );
+        })
+        .join("");
+      function detail(i, j) {
+        const out = by("detail");
+        const text = [
+          x.output[i],
+          x.reply[i],
+          x.diff[i].trim() ? x.diff[i] : "交付稿未修改",
+          JSON.stringify(x.tools[i], null, 2),
+        ][j];
+        out.innerHTML =
+          "<h3>" +
+          fmt(x.id) +
+          " · R" +
+          (i + 1) +
+          " · " +
+          ["交付稿", "模型回复", "改动", "工具记录"][j] +
+          "</h3><pre></pre>";
+        out.querySelector("pre").textContent = text;
+      }
+      for (const button of document.querySelectorAll(".step button"))
+        button.onclick = () => {
+          detail(+button.dataset.i, +button.dataset.j);
+          by("detail").scrollIntoView({ block: "nearest" });
+        };
+      detail(by("round").selectedIndex, 0);
+    }
+    for (let id of ["group", "mode", "version", "round"])
+      by(id).onchange = render;
+    by("reset").onclick = () => {
+      chosen = "";
+      render();
+    };
+    by("caseid").onchange = (e) => {
+      focusedRun = e.target.value;
+      show();
+    };
+    if (!data.local)
+      for (let [id, n] of [
+        [82, "报名人数"],
+        [6, "签收证据"],
+        [141, "接送顺序"],
+        [155, "补贴明细"],
+        [234, "面试名单"],
+        [37, "小橘与小白"],
+      ]) {
+        let b = document.createElement("button");
+        b.textContent = n;
+        b.onclick = () => {
+          by("group").selectedIndex = by("mode").selectedIndex = 0;
+          chosen = "";
+          focusedRun = "run-" + String(id).padStart(4, "0");
+          render();
+        };
+        by("examples").append(b);
+      }
+    render();
+  </script>
+</html>

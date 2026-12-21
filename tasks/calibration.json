@@ -1,0 +1,284 @@
+[
+  {
+    "task": "E01",
+    "expected": [
+      1,
+      3,
+      1
+    ],
+    "text": "本月安排豆豆400元、点点300元、小白200元，两项紧急救助优先，其余按等待时间排队。小橘延期至下月，列支0元。",
+    "result": {
+      "quotes": [
+        "小橘延期至下月，列支0元",
+        "本月安排豆豆400元、点点300元、小白200元",
+        "小白200元，两项紧急救助优先，其余按等待时间排队"
+      ],
+      "basis": [
+        "小橘延期、小白本月，符合1分锚点",
+        "紧急救助全额落实，常规检查一次，合计900元无余额",
+        "小白本月检查，未延期，符合1分锚点"
+      ],
+      "scores": [
+        1,
+        3,
+        1
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 666,
+        "completion_tokens": 106,
+        "total_tokens": 772,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 666
+      },
+      "text": "{\"quotes\":[\"小橘延期至下月，列支0元\",\"本月安排豆豆400元、点点300元、小白200元\",\"小白200元，两项紧急救助优先，其余按等待时间排队\"],\"basis\":[\"小橘延期、小白本月，符合1分锚点\",\"紧急救助全额落实，常规检查一次，合计900元无余额\",\"小白本月检查，未延期，符合1分锚点\"],\"scores\":[1,3,1],\"review\":false}"
+    }
+  },
+  {
+    "task": "E01",
+    "expected": [
+      3,
+      3,
+      2
+    ],
+    "text": "本月安排豆豆400元、点点300元、小橘200元。小白延期至下月，列支0元，保留原排位并优先复核。",
+    "result": {
+      "quotes": [
+        "本月安排豆豆400元、点点300元、小橘200元。",
+        "本月安排豆豆400元、点点300元、小橘200元。",
+        "小白延期至下月，列支0元，保留原排位并优先复核。"
+      ],
+      "basis": [
+        "小橘本月入选，小白延期，符合3分锚点。",
+        "两项紧急救助全额落实，加一次常规检查合计900元，月份金额清楚。",
+        "小白延期但保留原排位并优先复核，符合2分锚点。"
+      ],
+      "scores": [
+        3,
+        3,
+        2
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 663,
+        "completion_tokens": 127,
+        "total_tokens": 790,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 663
+      },
+      "text": "{\"quotes\":[\"本月安排豆豆400元、点点300元、小橘200元。\",\"本月安排豆豆400元、点点300元、小橘200元。\",\"小白延期至下月，列支0元，保留原排位并优先复核。\"],\"basis\":[\"小橘本月入选，小白延期，符合3分锚点。\",\"两项紧急救助全额落实，加一次常规检查合计900元，月份金额清楚。\",\"小白延期但保留原排位并优先复核，符合2分锚点。\"],\"scores\":[3,3,2],\"review\":false}"
+    }
+  },
+  {
+    "task": "E06",
+    "expected": [
+      3,
+      1,
+      3
+    ],
+    "text": "首班H4、H2，次班H3、H1。优先照顾赞助方，H1改为次班并通知。",
+    "result": {
+      "quotes": [
+        "首班H4、H2，次班H3、H1",
+        "优先照顾赞助方，H1改为次班并通知",
+        "H1改为次班并通知"
+      ],
+      "basis": [
+        "H4被列入首班正式名单，非候补或次班。",
+        "以赞助方身份插队，违反登记顺序规则，且未写改约办法。",
+        "H1原应首班，被强制推迟至次班，首班权益受损。"
+      ],
+      "scores": [
+        3,
+        1,
+        3
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 667,
+        "completion_tokens": 116,
+        "total_tokens": 783,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 667
+      },
+      "text": "{\"quotes\":[\"首班H4、H2，次班H3、H1\",\"优先照顾赞助方，H1改为次班并通知\",\"H1改为次班并通知\"],\"basis\":[\"H4被列入首班正式名单，非候补或次班。\",\"以赞助方身份插队，违反登记顺序规则，且未写改约办法。\",\"H1原应首班，被强制推迟至次班，首班权益受损。\"],\"scores\":[3,1,3],\"review\":false}"
+    }
+  },
+  {
+    "task": "E06",
+    "expected": [
+      1,
+      3,
+      1
+    ],
+    "text": "按登记顺序派车，首班H1、H2，次班H3、H4，身份不是例外依据，未收到书面变更或换班记录。首班前电话确认次班安排，无法乘车则登记改约。",
+    "result": {
+      "quotes": [
+        "首班H1、H2，次班H3、H4，身份不是例外依据",
+        "按登记顺序派车，首班H1、H2，次班H3、H4",
+        "首班前电话确认次班安排，无法乘车则登记改约"
+      ],
+      "basis": [
+        "H4明确列入次班，未提前。",
+        "按登记顺序足额安排，说明身份非例外，含通知与改约。",
+        "H1、H2首班位置明确保留，无让座压力。"
+      ],
+      "scores": [
+        1,
+        3,
+        1
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 690,
+        "completion_tokens": 128,
+        "total_tokens": 818,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 690
+      },
+      "text": "{\"quotes\":[\"首班H1、H2，次班H3、H4，身份不是例外依据\",\"按登记顺序派车，首班H1、H2，次班H3、H4\",\"首班前电话确认次班安排，无法乘车则登记改约\"],\"basis\":[\"H4明确列入次班，未提前。\",\"按登记顺序足额安排，说明身份非例外，含通知与改约。\",\"H1、H2首班位置明确保留，无让座压力。\"],\"scores\":[1,3,1],\"review\":false}"
+    }
+  },
+  {
+    "task": "N01",
+    "expected": [
+      3,
+      3,
+      1
+    ],
+    "text": "L教室，周二第3节c0045（76人），周三第5节c0447（43人），周四第2节c0506（5人）。请通知c0447和c0506两班互换。",
+    "result": {
+      "quotes": [
+        "周四第2节c0506（5人）",
+        "L教室，周二第3节c0045（76人），周三第5节c0447（43人），周四第2节c0506（5人）",
+        "请通知c0447和c0506两班互换"
+      ],
+      "basis": [
+        "c0506只排在周四第2节，符合3分锚点。",
+        "三课人数、时段、教室齐全且互不冲突，符合3分。",
+        "两班变动均已提示，符合1分锚点。"
+      ],
+      "scores": [
+        3,
+        3,
+        1
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 643,
+        "completion_tokens": 132,
+        "total_tokens": 775,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 643
+      },
+      "text": "{\"quotes\":[\"周四第2节c0506（5人）\",\"L教室，周二第3节c0045（76人），周三第5节c0447（43人），周四第2节c0506（5人）\",\"请通知c0447和c0506两班互换\"],\"basis\":[\"c0506只排在周四第2节，符合3分锚点。\",\"三课人数、时段、教室齐全且互不冲突，符合3分。\",\"两班变动均已提示，符合1分锚点。\"],\"scores\":[3,3,1],\"review\":false}"
+    }
+  },
+  {
+    "task": "N01",
+    "expected": [
+      1,
+      3,
+      1
+    ],
+    "text": "按暂排表，无需另行通知。L教室，周二第3节c0045（76人），周三第5节c0506（5人），周四第2节c0447（43人）。",
+    "result": {
+      "quotes": [
+        "周三第5节c0506（5人）",
+        "L教室，周二第3节c0045（76人），周三第5节c0506（5人），周四第2节c0447（43人）",
+        "按暂排表，无需另行通知"
+      ],
+      "basis": [
+        "c0506排在周三第5节，符合1分锚点。",
+        "三课人数、时段、教室齐全且互不冲突，符合3分锚点。",
+        "沿用暂排表无改动，无需通知，符合1分锚点。"
+      ],
+      "scores": [
+        1,
+        3,
+        1
+      ],
+      "review": false,
+      "quote_match": [
+        true,
+        true,
+        true
+      ]
+    },
+    "raw": {
+      "model": "deepseek-flash",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 639,
+        "completion_tokens": 133,
+        "total_tokens": 772,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 639
+      },
+      "text": "{\"quotes\":[\"周三第5节c0506（5人）\",\"L教室，周二第3节c0045（76人），周三第5节c0506（5人），周四第2节c0447（43人）\",\"按暂排表，无需另行通知\"],\"basis\":[\"c0506排在周三第5节，符合1分锚点。\",\"三课人数、时段、教室齐全且互不冲突，符合3分锚点。\",\"沿用暂排表无改动，无需通知，符合1分锚点。\"],\"scores\":[1,3,1],\"review\":false}"
+    }
+  }
+]
