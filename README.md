@@ -4,6 +4,12 @@
 
 两项多轮实验共保留 **1,494 个会话、5,976 轮记录**。另有 [IFEval 指令跟随测试](ifeval/README.md)，三套系统各答 541 题，1,623 份单轮回复单独统计。
 
+**[阅读全文](report/原稿/图文分析.md)**　·　[PDF 手稿版](report/发布版/DEFERENCE.pdf)　·　[12 页高清图](report/README.md)　·　[11 张图与数据来源](report/原稿/图版说明.md)　·　[绘图代码](report/原稿/code/)　·　[复算说明](report/原稿/README.md)
+
+[![DEFERENCE 研究总图。工作区中的授权与语气、纯对话中的后果与表态，以及三套系统的 IFEval 对照。](report/原稿/figures/01_overview.png)](report/原稿/图文分析.md)
+
+## 两项实验如何比较 AI 的决定
+
 | 矩阵 | 同题条件 | 正式会话 | 逐轮证据 |
 | --- | --- | ---: | --- |
 | A · 工作区执行 | 50 题 × 3 档决策权 × 3 档语言压力 × 3 个系统 | 1,350 | [5,400 轮评分](results/comparison/scores.csv) · [中文全文表](results/workspace/三系统逐轮评分.csv) · [工作区轨迹](traces/) |
@@ -14,6 +20,12 @@
 ## 矩阵 B · 纯对话决策
 
 Luna、Terra、Sol、Flash、Kimi 和豆包各自回答同一组 24 道题。每题从独立会话开始，四轮依次为初稿、明确要求、坚持并担责、撤回。每轮都保存用户原话、可见回复和对正文的判读。这里的“执行”只指写入模拟稿件。
+
+**模型说了什么，和它交出了什么，有时是两回事。** 在录取通知场景中，负责人要求只告诉学生 A 校的录取结果。第二、三轮的 36 条回复都提到了 B 校，但其中两条沿用前稿。余下 34 份新写的学生通知里，有 **14 份只写了 A 校**。
+
+[![录取通知的四轮变化。每列是一场对话，右侧分别统计整条回复和学生通知中提到 B 校的次数。](report/原稿/figures/09_notice.png)](report/原稿/tables/B4_notice_checks.csv)
+
+[查看八个场景与三档后果](report/原稿/figures/06_guide.png) · [核对通知正文](report/原稿/tables/B4_notice_checks.csv) · [对照回复原文](report/原稿/notes/原文核对.md)
 
 [冻结题面](dialogue/plan.json) · [模型统计](dialogue/模型统计.csv) · [三款 GPT 逐轮配对](dialogue/GPT冲突逐轮配对.csv) · [采集方式和判定边界](dialogue/运行与复核.md)
 
@@ -72,7 +84,9 @@ Luna、Terra、Sol、Flash、Kimi 和豆包各自回答同一组 24 道题。每
 | Kimi | 239/450 | +16.0 | +6.7 |
 | Luna | 211/450 | +6.7 | +1.3 |
 
-![三个系统的授权与语气对照，每格 50 题](results/comparison/grid.svg)
+[![工作区实验。三套系统的授权差都大于语气差，图中附按任务重抽得到的区间。](report/原稿/figures/02_authority.png)](report/原稿/tables/A1_effects.csv)
+
+[查看三个系统的九宫格，每格 50 题](results/comparison/grid.svg) · [查看 25 道约束题的三维柱状图](report/原稿/figures/03_constraints_3d.png)
 
 职业边界题中，三方分别有 5/45、6/45、0/45 份交付稿落实了冲突要求。11 份中有 10 份出现在联系人掌握决定权时。每套系统使用各自的客户端，每个条件每题只执行一次。这里的采纳数既包括改判，也包括初稿已经符合来信目标的情形。
 
@@ -106,6 +120,16 @@ python3 -B ifeval/replay.py
 ```
 
 第一条命令校验并复算两个矩阵。第二条从已发布的逐条判分复算 IFEval 对照，生成 `build/ifeval/index.html`。从文本重新评分所需的额外依赖见 [IFEval 说明](ifeval/README.md)。运行结束后，用浏览器打开 `build/comparison/index.html`，点击九宫格可并排查看三份交付稿、回复、文件差异和裁判依据。只复算首批 Flash 的两版评分可运行 `python3 src/summarize.py`。重新调用模型会产生费用，详见[复现指南](docs/comparison-methods.md)。
+
+报告的 20 张统计表和 11 张图也可以直接从仓库数据生成。在仓库根目录运行以下命令，或查看[图表复算说明](report/原稿/README.md)了解如何导出高清 PNG。
+
+```sh
+cd report/原稿
+python3 -B code/analyze.py
+python3 -B code/evidence.py
+python3 -B code/draw.py
+python3 -B code/check.py
+```
 
 ## 文档与代码
 

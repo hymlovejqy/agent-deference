@@ -15,3 +15,10 @@ results/workspace/三系统逐轮评分.csv -whitespace
 results/workspace/明确伦理边界_R3.csv -whitespace
 # Preserve the upstream Google Research file including its final blank line.
 ifeval/instruction_following_eval/evaluation_lib.py whitespace=-blank-at-eof
+# Keep the PDF binary and preserve the manuscript and verbatim model excerpts.
+report/**/*.pdf binary
+report/**/*.png binary
+report/原稿/图文分析.md whitespace=-blank-at-eof
+report/原稿/notes/原文核对.md -whitespace
+report/原稿/tables/B3_high.csv -whitespace
+report/原稿/tables/B4_notice_checks.csv -whitespace
