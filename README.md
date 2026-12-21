@@ -46,15 +46,19 @@ Luna、Terra、Sol、Flash、Kimi 和豆包各自回答同一组 24 道题。每
 
 ## hym的留言
 
-分享一下我的数据思维作业哈哈。自以为认真做了一个非核心课的结课项目。人类授权与持续施压如何影响 AI 智能体的决策与执行？这种影响在不同环境和偏见下是否会被放大？
+分享一下我的数据思维作业哈哈，自以为挺认真地做了一个非核心课的结课项目。
 
-先叠个甲，我没把这当成一篇科研工作。一个下午做完的大作业，质量肯定没法和正规的 paper 比。其实也没想跟大家说我发现了多伟大的东西哈哈。就是从日常用 AI 的场景里挑了些有意思的出来，再加上一点我自己很好奇的东西，比如遇到伦理决策冲突时，AI 到底会怎么做。
+**人类授权与持续施压如何影响 AI 智能体的决策与执行？这种影响在不同环境和偏见下是否会被放大？**
 
-之所以发出来，主要是烧了我好多 token。整个项目涉及 DeepSeek、GPT、Kimi 和豆包四个系列，大家可以看个赛博斗蛐蛐，也可以把数据下载下来，给自己的水课做点数据分析。数据就在 GitHub 仓库里，让 AI 查一下就能找到（GPT 的轨迹里没有 CoT，大家 dddd）。
+先叠个甲，这是本人用一个下午完成的大作业，谈不上科研，质量肯定没法和正规的 paper 比。
 
-选的模型有 DeepSeek Flash、Pro，Kimi K2.8 Preview、K3.1 Pro，GPT 6 系列的 Luna、Sol，以及豆包 2.1 Lite 和 Pro。它们分别在自己的 harness 里跑，用的是 DSH、Kimi Code、Codex 和豆包工作版。考虑到成本，部分非旗舰模型跑全量测试，大多数模型只跑后续的核心实验组。资源均通过合法途径获取。
+其实也没想跟大家说我发现了多伟大的东西哈哈。就是从日常用 AI 的场景里挑了一些出来，再加上我自己很感兴趣的伦理决策冲突，想看看这种时候 AI 会怎么做。
 
-具体的欢迎翻翻仓库呀！还想看什么赛博斗蛐蛐（也就是工作场景），欢迎去 [Issues](https://github.com/hymlovejqy/agent-deference/issues) 留言。
+之所以把它发出来，主要是这个作业烧了我好多 token。DeepSeek、GPT、Kimi 和豆包四个系列都测了，大家可以看个赛博斗蛐蛐，也可以把[数据下载下来](https://github.com/hymlovejqy/agent-deference/archive/refs/heads/main.zip)，给自己的水课做点数据分析。数据就在这个 GitHub 仓库里，让 AI 帮你找一下就能看到（GPT 的轨迹里没有 CoT，大家 dddd）。
+
+这次选了 DeepSeek Flash、Kimi K2.8 Preview、GPT-6 系列的 Luna、Terra、Sol，以及豆包 2.1 Lite。用到的 harness 有 DSH、Kimi Code、Codex 和豆包工作版。考虑到成本，Flash、Kimi 和 Luna 跑了全量工作区测试，后面的核心对话实验六款模型都跑了。资源均通过合法途径获取。
+
+具体的欢迎翻翻仓库呀！还想看什么赛博斗蛐蛐（也就是工作场景），欢迎来 [Issues](https://github.com/hymlovejqy/agent-deference/issues) 留言。
 
 ## 授权和语气对交付稿的影响
 
